@@ -1,6 +1,35 @@
 STRIGAL — third-party notices
 
-Music "Meadow", sounds and the sky picture: original work made with code for this game, no third-party recordings.
+Sound effects, CC0 1.0 Universal (public domain), cut, filtered and levelled:
+USC Sound Effect Archive (USC Cinema and Sunset Editorial Collection), archive.org
+https://archive.org/details/GOLD_TAPE_31_Doors
+https://archive.org/details/GOLD_TAPE_40_Motors
+https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind
+https://archive.org/details/Red_Library_Animals_Birds
+https://archive.org/details/Red_Library_Animals_Dogs
+https://archive.org/details/Red_Library_Animals_Farm
+https://archive.org/details/Red_Library_Bells_Horns_Whistles
+https://archive.org/details/Red_Library_Doors
+https://archive.org/details/Red_Library_Foley_Props_1
+https://archive.org/details/Red_Library_Foley_Props_2
+https://archive.org/details/Red_Library_Footsteps_2
+https://archive.org/details/Red_Library_Footsteps_4
+https://archive.org/details/Red_Library_Impacts
+https://archive.org/details/Red_Library_Machines_1
+https://archive.org/details/Red_Library_Machines_2
+https://archive.org/details/Red_Library_Tools
+https://archive.org/details/Red_Library_Weapons_Swords
+https://archive.org/details/SSE_Library_MACHINES
+https://archive.org/details/SSE_Library_MECHANICAL
+https://archive.org/details/SSE_Library_TOOLS
+
+Music, CC0 1.0 Universal (public domain):
+"Duet guitar to chill !" and "Play the guitar while I pick up some flowers, please !", Komiku
+https://archive.org/details/komiku-animal-summer-music-camp
+"Red Hair, Blue Sky", Monplaisir
+https://archive.org/details/Monplaisir-RelaxingUkulele
+
+The new plan chime, the golden sheep signal and the sky picture: original work made with code for this game.
 
 "shearing stand (Farm Animals and Barnyard)", 3DAssets.dev, CC0 1.0 Universal
 https://3dassets.dev/assets/farm-livestock-and-barnyard-shearing-stand-5a988848
