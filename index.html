@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Стригаль</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #cfe3ea; font-family: sans-serif; }
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #cfe3ea; color: #3a2e22; font-size: 20px; text-align: center; padding: 16px; }
+    #track { width: min(320px, 70vw); height: 10px; background: #f8f0db; border-radius: 5px; overflow: hidden; }
+    #bar { width: 0; height: 100%; background: #cc7338; }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="-1"></canvas>
+  <div id="loading"><div id="message">Загрузка… / Loading…</div><div id="track"><div id="bar"></div></div></div>
+  <script src="Build/web.loader.js"></script>
+  <script>
+    const loading = document.getElementById('loading'), message = document.getElementById('message');
+    const canvas = document.getElementById('game');
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    const start = () => createUnityInstance(canvas, {
+      dataUrl: 'Build/web.data',
+      frameworkUrl: 'Build/web.framework.js',
+      codeUrl: 'Build/web.wasm',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: "Strigal",
+      productName: "Strigal",
+      productVersion: "0.17.0-m17",
+      matchWebGLToCanvasSize: true
+    }, p => { document.getElementById('bar').style.width = Math.round(p * 100) + '%'; })
+      .then(() => loading.remove())
+      .catch(e => { console.error(e); message.textContent = 'Не удалось запустить игру / Could not start the game'; });
+    // Телефон и планшет без мыши: игру не качаем, показываем объяснение.
+    if (matchMedia('(any-pointer: fine)').matches) start();
+    else {
+      document.getElementById('track').remove();
+      message.innerHTML = 'Нужен компьютер с мышью и клавиатурой.<br>Откройте эту ссылку в Chrome или Edge.<br><br>This game needs a computer with a mouse and keyboard.<br>Open this link in Chrome or Edge.';
+    }
+  </script>
+</body>
+</html>
