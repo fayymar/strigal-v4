@@ -16,19 +16,19 @@
 <body>
   <canvas id="game" tabindex="-1"></canvas>
   <div id="loading"><div id="message">Загрузка… / Loading…</div><div id="track"><div id="bar"></div></div></div>
-  <script src="Build-0.18.0/web.loader.js"></script>
+  <script src="Build-0.19.0/web.loader.js"></script>
   <script>
     const loading = document.getElementById('loading'), message = document.getElementById('message');
     const canvas = document.getElementById('game');
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     const start = () => createUnityInstance(canvas, {
-      dataUrl: 'Build-0.18.0/web.data',
-      frameworkUrl: 'Build-0.18.0/web.framework.js',
-      codeUrl: 'Build-0.18.0/web.wasm',
+      dataUrl: 'Build-0.19.0/web.data',
+      frameworkUrl: 'Build-0.19.0/web.framework.js',
+      codeUrl: 'Build-0.19.0/web.wasm',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "Strigal",
       productName: "Strigal",
-      productVersion: "0.18.0",
+      productVersion: "0.19.0",
       matchWebGLToCanvasSize: true
     }, p => { document.getElementById('bar').style.width = Math.round(p * 100) + '%'; })
       .then(() => loading.remove())
