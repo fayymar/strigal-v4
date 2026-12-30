@@ -8,20 +8,46 @@
   <style>
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #cfe3ea; font-family: sans-serif; }
     #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
-    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #cfe3ea; color: #3a2e22; font-size: 20px; text-align: center; padding: 16px; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; background: #cfe3ea; color: #3a2e22; font-size: 20px; text-align: center; padding: 16px; box-sizing: border-box; overflow: auto; }
+    #loading::before, #loading::after { content: ''; margin: auto; } /* по центру, а на низком экране — прокрутка без обрезанного верха */
     #track { width: min(320px, 70vw); height: 10px; background: #f8f0db; border-radius: 5px; overflow: hidden; }
+    #help { max-width: 640px; font-size: 16px; line-height: 1.45; text-align: left; }
+    #help ol { margin: 8px 0; padding-left: 22px; }
+    #help small { display: block; margin-top: 12px; opacity: .75; word-break: break-word; user-select: text; }
+    #retry { font: inherit; padding: 10px 20px; border: 0; border-radius: 6px; background: #a8521c; color: #fff; cursor: pointer; }
     #bar { width: 0; height: 100%; background: #cc7338; }
   </style>
 </head>
 <body>
   <canvas id="game" tabindex="-1"></canvas>
   <div id="loading"><div id="message">Загрузка… / Loading…</div><div id="track"><div id="bar"></div></div></div>
-  <script src="Build-0.19.0/web.loader.js"></script>
   <script>
     const loading = document.getElementById('loading'), message = document.getElementById('message');
     const canvas = document.getElementById('game');
     canvas.addEventListener('contextmenu', e => e.preventDefault());
-    const start = () => createUnityInstance(canvas, {
+    // Почему игра не запустилась: причина, что сделать и строка для разработчика.
+    const help = {
+      gpu: ['Браузер не даёт игре видеокарту (нет WebGL 2) / WebGL 2 is not available',
+        ['Настройки Chrome → Система → включите аппаратное (графическое) ускорение и перезапустите браузер.',
+         'Обновите браузер и драйвер видеокарты.',
+         'Не помогло: откройте ссылку в другом браузере, например в Edge.'],
+        ['Chrome Settings → System → turn on graphics (hardware) acceleration, then relaunch the browser.',
+         'Update the browser and the graphics driver.',
+         'Still failing? Open this link in another browser, for example Edge.']],
+      net: ['Не удалось скачать файлы игры / Could not download the game files',
+        ['Проверьте интернет и нажмите «Попробовать снова».',
+         'Отключите для этой страницы блокировщик рекламы и VPN.',
+         'Попробуйте окно инкогнито или другой браузер.'],
+        ['Check the connection and press “Try again”.',
+         'Turn off the ad blocker and VPN for this page.',
+         'Try an incognito window or another browser.']],
+      other: ['Не удалось запустить игру / Could not start the game',
+        ['Обновите браузер, закройте лишние вкладки и нажмите «Попробовать снова».',
+         'Не помогло: пришлите разработчику снимок этого экрана.'],
+        ['Update the browser, close other tabs and press “Try again”.',
+         'Still failing? Send a screenshot of this page to the developer.']]
+    };
+    const config = {
       dataUrl: 'Build-0.19.0/web.data',
       frameworkUrl: 'Build-0.19.0/web.framework.js',
       codeUrl: 'Build-0.19.0/web.wasm',
@@ -29,10 +55,50 @@
       companyName: "Strigal",
       productName: "Strigal",
       productVersion: "0.19.0",
-      matchWebGLToCanvasSize: true
-    }, p => { document.getElementById('bar').style.width = Math.round(p * 100) + '%'; })
-      .then(() => loading.remove())
-      .catch(e => { console.error(e); message.textContent = 'Не удалось запустить игру / Could not start the game'; });
+      matchWebGLToCanvasSize: true,
+      showBanner: (text, type) => { if (type === 'error') fail(kindOf(text), text); else console.warn(text); }
+    };
+    let ended = false;
+    const fail = (kind, error) => {
+      if (ended) return;
+      ended = true;
+      console.error(error);
+      const [title, ru, en] = help[kind];
+      message.textContent = title;
+      document.getElementById('track').remove();
+      const box = document.createElement('div'); box.id = 'help';
+      for (const lines of [ru, en]) {
+        const list = document.createElement('ol');
+        for (const line of lines) list.appendChild(document.createElement('li')).textContent = line;
+        box.appendChild(list);
+      }
+      const detail = String(error && error.message || error).split('\n')[0].slice(0, 200);
+      box.appendChild(document.createElement('small')).textContent = config.productVersion + ' · ' + kind + ' · ' + detail + ' · ' + navigator.userAgent;
+      const retry = document.createElement('button'); retry.id = 'retry';
+      retry.textContent = 'Попробовать снова / Try again';
+      retry.onclick = () => location.reload();
+      loading.append(box, retry);
+    };
+    const hasWebGL2 = () => {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      if (!gl) return false;
+      const lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      return true;
+    };
+    const kindOf = e => /WebGL/i.test(e) ? 'gpu' : /fetch|network|load file|download|subarray|data format/i.test(e) ? 'net' : 'other';
+    const run = () => createUnityInstance(canvas, config, p => { const bar = document.getElementById('bar'); if (bar) bar.style.width = Math.round(p * 100) + '%'; })
+      .then(() => { ended = true; loading.remove(); })
+      .catch(e => fail(kindOf(e), e));
+    const start = () => {
+      if (typeof WebAssembly !== 'object') return fail('other', 'No WebAssembly');
+      if (!hasWebGL2()) return fail('gpu', 'No WebGL 2');
+      const script = document.createElement('script');
+      script.src = 'Build-0.19.0/web.loader.js';
+      script.onload = run;
+      script.onerror = () => fail('net', 'Unable to load file web.loader.js');
+      document.body.appendChild(script);
+    };
     // Телефон и планшет без мыши: игру не качаем, показываем объяснение.
     if (matchMedia('(any-pointer: fine)').matches) start();
     else {
